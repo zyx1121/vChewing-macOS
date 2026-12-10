@@ -295,7 +295,7 @@ extension SessionProtocol {
   public func candidatePairSelectionConfirmed(at index: Int) {
     guard let inputHandler = inputHandler else { return }
     guard state.isCandidateContainer else { return }
-    logCandidateSelectionIfEnabled(at: index)
+    let pendingSelectionLog = makePendingSelectionLog(at: index)
     switch state.type {
     case .ofSymbolTable where (0 ..< state.node.members.count).contains(index):
       let node = state.node.members[index]
@@ -341,6 +341,7 @@ extension SessionProtocol {
         explicitlyChosen: true
       )
       inputHandler.synchronizePairedPunctuationIfNeeded(at: syncLocation)
+      commitSelectionLog(pendingSelectionLog)
       var result: State = inputHandler.generateStateOfInputting()
       defer { switchState(result) } // 這是最終輸出結果。
       if prefs.useSCPCTypingMode {

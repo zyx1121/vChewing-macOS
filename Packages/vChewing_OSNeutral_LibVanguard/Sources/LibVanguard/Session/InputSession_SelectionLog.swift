@@ -23,6 +23,8 @@ public enum SelectionLog {
     public var rank: Int
     /// 選字窗內候選總數。
     public var total: Int
+    /// 這次選字是否換掉了組字區原本的內容（選了原本就顯示的字則為 false）。
+    public var changed: Bool?
     /// 輸入模式（`cht` 或 `chs`）。
     public var mode: String
   }
@@ -57,18 +59,25 @@ public enum SelectionLog {
 
 // MARK: - SessionProtocol + SelectionLog
 
+/// 選字確認前先備妥之記錄；待組字器套用候選之後再補上 `changed` 並寫入。
+public struct PendingSelectionLog {
+  var record: SelectionLog.Record
+  var url: URL
+  var sentenceBefore: String
+}
+
 extension SessionProtocol {
-  /// 於選字確認時呼叫：若符合條件，則將該次選字寫入本機選字記錄。
-  func logCandidateSelectionIfEnabled(at index: Int) {
-    guard prefs.logCandidateSelectionsLocally else { return }
-    guard state.type == .ofCandidates, (0 ..< state.candidates.count).contains(index) else { return }
-    guard !host.isSecureEventInputEnabled() else { return }
-    guard let url = host.selectionLogURL() else { return }
+  /// 於選字確認時、套用候選之前呼叫：若符合條件，則備妥一筆記錄。
+  func makePendingSelectionLog(at index: Int) -> PendingSelectionLog? {
+    guard prefs.logCandidateSelectionsLocally else { return nil }
+    guard state.type == .ofCandidates, (0 ..< state.candidates.count).contains(index) else { return nil }
+    guard !host.isSecureEventInputEnabled() else { return nil }
+    guard let url = host.selectionLogURL(), let inputHandler else { return nil }
     let mode: String
     switch inputMode {
     case .imeModeCHT: mode = "cht"
     case .imeModeCHS: mode = "chs"
-    case .imeModeNULL: return
+    case .imeModeNULL: return nil
     }
     let candidate = state.candidates[index]
     let record = SelectionLog.Record(
@@ -77,8 +86,18 @@ extension SessionProtocol {
       value: candidate.value,
       rank: index,
       total: state.candidates.count,
+      changed: nil,
       mode: mode
     )
-    SelectionLog.append(record, to: url)
+    let before = inputHandler.assembler.assembledSentence.values.joined()
+    return PendingSelectionLog(record: record, url: url, sentenceBefore: before)
+  }
+
+  /// 於組字器套用候選之後呼叫：補上 `changed` 並寫入記錄檔。
+  func commitSelectionLog(_ pending: PendingSelectionLog?) {
+    guard var pending, let inputHandler else { return }
+    let after = inputHandler.assembler.assembledSentence.values.joined()
+    pending.record.changed = after != pending.sentenceBefore
+    SelectionLog.append(pending.record, to: pending.url)
   }
 }

@@ -16,8 +16,8 @@ import Testing
 
 extension LibVanguardTestsRoot.InputHandlerTests.Session {
   private func runSelectionLogScenario(
-    secure: Bool, enabled: Bool
-  ) throws -> (records: [SelectionLog.Record], pickedIndex: Int) {
+    secure: Bool, enabled: Bool, target: String = "雜"
+  ) throws -> (records: [SelectionLog.Record], pickedIndex: Int, shownBefore: String) {
     let logURL = FileManager.default.temporaryDirectory
       .appendingPathComponent("vChewingSelectionLogTest-\(UUID().uuidString)")
       .appendingPathComponent("selection-log.jsonl")
@@ -43,24 +43,26 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
 
     #expect(throws: Never.self) { try testHandler.assembler.insertKey("ㄗㄚˊ") }
     testSession.switchState(testHandler.generateStateOfCandidates())
-    guard let targetIndex = testSession.state.candidates.firstIndex(where: { $0.value == "雜" }) else {
-      Issue.record("Missing target candidate: 雜")
-      return ([], -1)
+    let shownBefore = testHandler.assembler.assembledSentence.values.joined()
+    let wanted = target.isEmpty ? shownBefore : target
+    guard let targetIndex = testSession.state.candidates.firstIndex(where: { $0.value == wanted }) else {
+      Issue.record("Missing target candidate: \(wanted)")
+      return ([], -1, shownBefore)
     }
     testSession.candidatePairSelectionConfirmed(at: targetIndex)
-    #expect(testClientProxy.toString() == "雜")
+    #expect(testClientProxy.toString() == wanted)
 
-    guard let content = try? String(contentsOf: logURL, encoding: .utf8) else { return ([], targetIndex) }
+    guard let content = try? String(contentsOf: logURL, encoding: .utf8) else { return ([], targetIndex, shownBefore) }
     let decoder = JSONDecoder()
     let records = try content.split(separator: "\n").map {
       try decoder.decode(SelectionLog.Record.self, from: Data($0.utf8))
     }
-    return (records, targetIndex)
+    return (records, targetIndex, shownBefore)
   }
 
   @Test("SS-SelectionLog-001 Explicit pick appends one record")
   func test_SS_SelectionLog_001_ExplicitPickAppendsOneRecord() throws {
-    let (records, pickedIndex) = try runSelectionLogScenario(secure: false, enabled: true)
+    let (records, pickedIndex, shownBefore) = try runSelectionLogScenario(secure: false, enabled: true)
     #expect(records.count == 1)
     guard let record = records.first else { return }
     #expect(record.reading == "ㄗㄚˊ")
@@ -68,6 +70,7 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
     #expect(record.rank == pickedIndex)
     #expect(record.total >= 2)
     #expect(record.mode == "cht")
+    #expect(record.changed == (shownBefore != "雜"))
   }
 
   @Test("SS-SelectionLog-002 Secure input writes nothing")
@@ -80,5 +83,12 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
   func test_SS_SelectionLog_003_DisabledSwitchWritesNothing() throws {
     let records = try runSelectionLogScenario(secure: false, enabled: false).records
     #expect(records.isEmpty)
+  }
+
+  @Test("SS-SelectionLog-004 Picking the shown candidate is not a change")
+  func test_SS_SelectionLog_004_PickingShownCandidateIsNotAChange() throws {
+    let (records, _, _) = try runSelectionLogScenario(secure: false, enabled: true, target: "")
+    #expect(records.count == 1)
+    #expect(records.first?.changed == false)
   }
 }
