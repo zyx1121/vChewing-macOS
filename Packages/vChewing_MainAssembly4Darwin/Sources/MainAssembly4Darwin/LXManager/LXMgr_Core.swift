@@ -10,13 +10,9 @@ import AppKit
 /// 故 `Notifier.notify` 這種 MainActor 成員只得經 `DispatchQueue.main.async { @MainActor in … }`
 /// 呼叫——那是 legacy 倉在此處的既有形狀，也是 5.10 唯一能通過的形狀。
 private nonisolated func notifyCoreLexiconLoading(_ messageKey: String) {
-  #if compiler(>=6.2)
-    asyncOnMain { Notifier.notify(message: messageKey.i18n) }
-  #else
-    DispatchQueue.main.async { @MainActor in
-      Notifier.notify(message: messageKey.i18n)
-    }
-  #endif
+  // Fork (zyx): the core lexicon loads every time the input method process starts,
+  // so these toasts appeared on each switch to it. Keep them silent.
+  _ = messageKey
 }
 
 // MARK: - LXMgr

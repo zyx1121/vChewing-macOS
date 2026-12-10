@@ -61,6 +61,11 @@
 			</dict>
 			<key>tw.zyx.inputmethod.vChewing.IMECHT</key>
 			<dict>
+				<key>TISIconLabels</key>
+				<dict>
+					<key>Primary</key>
+					<string>詹</string>
+				</dict>
 				<key>TISInputSourceID</key>
 				<string>tw.zyx.inputmethod.vChewing.IMECHT</string>
 				<key>TISIntendedLanguage</key>
