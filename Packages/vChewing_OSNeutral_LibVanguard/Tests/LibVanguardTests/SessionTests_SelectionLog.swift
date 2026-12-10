@@ -17,7 +17,7 @@ import Testing
 extension LibVanguardTestsRoot.InputHandlerTests.Session {
   private func runSelectionLogScenario(
     secure: Bool, enabled: Bool
-  ) throws -> [SelectionLog.Record] {
+  ) throws -> (records: [SelectionLog.Record], pickedIndex: Int) {
     let logURL = FileManager.default.temporaryDirectory
       .appendingPathComponent("vChewingSelectionLogTest-\(UUID().uuidString)")
       .appendingPathComponent("selection-log.jsonl")
@@ -45,39 +45,40 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
     testSession.switchState(testHandler.generateStateOfCandidates())
     guard let targetIndex = testSession.state.candidates.firstIndex(where: { $0.value == "雜" }) else {
       Issue.record("Missing target candidate: 雜")
-      return []
+      return ([], -1)
     }
     testSession.candidatePairSelectionConfirmed(at: targetIndex)
     #expect(testClientProxy.toString() == "雜")
 
-    guard let content = try? String(contentsOf: logURL, encoding: .utf8) else { return [] }
+    guard let content = try? String(contentsOf: logURL, encoding: .utf8) else { return ([], targetIndex) }
     let decoder = JSONDecoder()
-    return try content.split(separator: "\n").map {
+    let records = try content.split(separator: "\n").map {
       try decoder.decode(SelectionLog.Record.self, from: Data($0.utf8))
     }
+    return (records, targetIndex)
   }
 
   @Test("SS-SelectionLog-001 Explicit pick appends one record")
   func test_SS_SelectionLog_001_ExplicitPickAppendsOneRecord() throws {
-    let records = try runSelectionLogScenario(secure: false, enabled: true)
+    let (records, pickedIndex) = try runSelectionLogScenario(secure: false, enabled: true)
     #expect(records.count == 1)
     guard let record = records.first else { return }
     #expect(record.reading == "ㄗㄚˊ")
     #expect(record.value == "雜")
-    #expect(record.rank > 0)
+    #expect(record.rank == pickedIndex)
     #expect(record.total >= 2)
     #expect(record.mode == "cht")
   }
 
   @Test("SS-SelectionLog-002 Secure input writes nothing")
   func test_SS_SelectionLog_002_SecureInputWritesNothing() throws {
-    let records = try runSelectionLogScenario(secure: true, enabled: true)
+    let records = try runSelectionLogScenario(secure: true, enabled: true).records
     #expect(records.isEmpty)
   }
 
   @Test("SS-SelectionLog-003 Disabled switch writes nothing")
   func test_SS_SelectionLog_003_DisabledSwitchWritesNothing() throws {
-    let records = try runSelectionLogScenario(secure: false, enabled: false)
+    let records = try runSelectionLogScenario(secure: false, enabled: false).records
     #expect(records.isEmpty)
   }
 }
