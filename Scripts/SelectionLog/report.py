@@ -69,6 +69,8 @@ def main():
     parser.add_argument("--min-picks", type=int, default=3, help="picks needed to suggest a phrase")
     parser.add_argument("--top", type=int, default=20)
     parser.add_argument("--phrases-only", action="store_true", help="print only the phrase lines")
+    parser.add_argument("--dominance", type=float, default=0.8,
+                        help="share of all picks of a reading the top candidate needs to be suggested")
     parser.add_argument("--user-phrases", default=None, help="user phrase file to skip known entries")
     args = parser.parse_args()
 
@@ -78,24 +80,35 @@ def main():
     records = load_records(args.log, args.mode, since)
     known = load_user_phrases(args.user_phrases or user_phrase_path(args.mode))
 
-    picks_by_reading = collections.Counter(r["reading"] for r in records)
-    off_first_by_reading = collections.Counter(r["reading"] for r in records if r["rank"] > 0)
-    chosen = collections.Counter((r["value"], r["reading"]) for r in records if r["rank"] > 0)
-    rank_sum = collections.defaultdict(int)
-    for r in records:
-        if r["rank"] > 0:
-            rank_sum[(r["value"], r["reading"])] += r["rank"]
+    def is_change(rec):
+        # Older lines have no "changed"; fall back to "not the first candidate".
+        return rec["changed"] if rec.get("changed") is not None else rec["rank"] > 0
 
-    # One suggestion per reading: the candidate he moved to most often.
-    best_by_reading = {}
-    for (value, reading), count in chosen.most_common():
-        best_by_reading.setdefault(reading, (value, count))
-    suggestions = [
-        (value, reading, count)
-        for reading, (value, count) in best_by_reading.items()
-        if count >= args.min_picks and (value, reading) not in known
-    ]
+    changes = [r for r in records if is_change(r)]
+    picks_by_reading = collections.Counter(r["reading"] for r in records)
+    off_first_by_reading = collections.Counter(r["reading"] for r in changes)
+    chosen = collections.Counter((r["value"], r["reading"]) for r in changes)
+    all_picks = collections.Counter((r["value"], r["reading"]) for r in records)
+    rank_sum = collections.defaultdict(int)
+    for r in changes:
+        rank_sum[(r["value"], r["reading"])] += r["rank"]
+
+    # One suggestion per reading, and only when one candidate clearly wins:
+    # a user phrase lifts that candidate everywhere, so pinning one of two
+    # homophones he uses in turn (得 and 地) would cause new wrong characters.
+    suggestions, mixed = [], []
+    for reading, total in off_first_by_reading.items():
+        value, count = max(
+            ((v, c) for (v, rd), c in chosen.items() if rd == reading), key=lambda item: item[1]
+        )
+        if count < args.min_picks or (value, reading) in known:
+            continue
+        if count / picks_by_reading[reading] >= args.dominance:
+            suggestions.append((value, reading, count))
+        else:
+            mixed.append((reading, picks_by_reading[reading]))
     suggestions.sort(key=lambda item: -item[2])
+    mixed.sort(key=lambda item: -item[1])
 
     if args.phrases_only:
         for value, reading, _ in suggestions:
@@ -103,22 +116,30 @@ def main():
         return
 
     off_first = sum(off_first_by_reading.values())
-    print(f"Picks: {len(records)}  Off candidate 1: {off_first}  Mode: {args.mode}")
+    print(f"Picks: {len(records)}  Changed the text: {off_first}  Mode: {args.mode}")
     print()
-    print(f"Top corrections (readings where candidate 1 was not taken), top {args.top}:")
-    print(f"{'reading':<24} {'off':>4} {'picks':>5}  most chosen")
+    print(f"Top corrections (readings where the pick changed the text), top {args.top}:")
+    print(f"{'reading':<24} {'fix':>4} {'picks':>5}  most chosen")
     for reading, count in off_first_by_reading.most_common(args.top):
         best = max(
             ((v, c) for (v, rd), c in chosen.items() if rd == reading), key=lambda item: item[1]
         )
         print(f"{reading:<24} {count:>4} {picks_by_reading[reading]:>5}  {best[0]} (x{best[1]})")
     print()
-    print(f"Suggested user phrases (top pick per reading, off candidate 1 at least {args.min_picks} times):")
+    print(f"Suggested user phrases (one candidate wins at least {args.dominance:.0%} of a reading's picks, {args.min_picks}+ changes):")
     for value, reading, count in suggestions:
         avg_rank = rank_sum[(value, reading)] / count + 1
         print(f"{value} {reading}    # x{count}, average position {avg_rank:.1f}")
     if not suggestions:
         print("(none yet)")
+    if mixed:
+        print()
+        print("Mixed readings (several candidates, depends on context; no phrase suggested):")
+        for reading, total in mixed:
+            values = ", ".join(
+                f"{v} x{c}" for (v, rd), c in all_picks.most_common() if rd == reading
+            )
+            print(f"{reading:<24} {total:>4}  {values}")
 
 
 if __name__ == "__main__":

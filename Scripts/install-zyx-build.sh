@@ -3,7 +3,7 @@
 # the current user as "vChewing-zyx.app", next to any official vChewing.app.
 #
 # Usage: Scripts/install-zyx-build.sh [path/to/vChewing.app]
-# Run after `make release`. Needs an unlocked login keychain (run it from a
+# Run after `make release`. Set NOTARY_KEY, NOTARY_KEY_ID and NOTARY_ISSUER to notarize. Needs an unlocked login keychain (run it from a
 # GUI session, not plain ssh) because codesign reads the signing key.
 
 set -euo pipefail
@@ -35,6 +35,19 @@ done
 
 codesign --force --deep --sign "${IDENTITY}" --entitlements "${ENTITLEMENTS}" --options runtime --timestamp "${APP}"
 codesign --verify --strict --verbose=1 "${APP}"
+
+# Notarize: System Settings hides input methods that Gatekeeper rejects, so an
+# unnotarized build never shows up in the "add input source" list.
+# Set NOTARY_KEY (path to an App Store Connect .p8), NOTARY_KEY_ID and NOTARY_ISSUER.
+if [ -n "${NOTARY_KEY:-}" ]; then
+    ditto -c -k --keepParent "${APP}" "${STAGING}/notarize.zip"
+    xcrun notarytool submit "${STAGING}/notarize.zip" --key "${NOTARY_KEY}" \
+        --key-id "${NOTARY_KEY_ID}" --issuer "${NOTARY_ISSUER}" --wait
+    xcrun stapler staple "${APP}"
+    spctl -a -vv -t execute "${APP}"
+else
+    echo "NOTARY_KEY is not set: the build is not notarized and will not appear in System Settings." >&2
+fi
 
 # Stop the running copy so IMK picks up the new bundle.
 pkill -f "${DEST_APP}/Contents/MacOS/" 2>/dev/null || true
