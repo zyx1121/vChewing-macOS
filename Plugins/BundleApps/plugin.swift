@@ -209,7 +209,7 @@ extension BundleAppsPlugin {
       source: srcRes.appending(path: "Info.plist"),
       destination: contents.appending(path: "Info.plist"),
       substitutions: [
-        "$(PRODUCT_BUNDLE_IDENTIFIER)": "org.atelierInmu.inputmethod.vChewing",
+        "$(PRODUCT_BUNDLE_IDENTIFIER)": "tw.zyx.inputmethod.vChewing",
         "$(MARKETING_VERSION)": marketingVersion,
         "$(CURRENT_PROJECT_VERSION)": buildVersion,
         "${EXECUTABLE_NAME}": "vChewing",
@@ -233,7 +233,7 @@ extension BundleAppsPlugin {
 
     // ── Combine HiDPI menu icons → .tiff ──
     let menuIconsDir = srcRes.appending(path: "MenuIcons")
-    for name in ["MenuIcon-TCVIM", "MenuIcon-SCVIM"] {
+    for name in ["MenuIcon-TCVIM", "MenuIcon-SCVIM", "MenuIcon-ZYX"] {
       try combineHiDPI(
         base: menuIconsDir.appending(path: "\(name).png"),
         retina: menuIconsDir.appending(path: "\(name)@2x.png"),
@@ -342,7 +342,7 @@ extension BundleAppsPlugin {
     }
     let processedEntitlements = try processEntitlements(
       source: srcRes.appending(path: "vChewing.entitlements"),
-      bundleIdentifier: "org.atelierInmu.inputmethod.vChewing",
+      bundleIdentifier: "tw.zyx.inputmethod.vChewing",
       additionalEntitlements: additionalEntitlements
     )
     try codesign(at: appDir, entitlements: processedEntitlements, nestedCode: embeddedDylibs)

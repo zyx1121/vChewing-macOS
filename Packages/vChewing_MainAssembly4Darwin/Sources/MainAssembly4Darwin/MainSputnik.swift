@@ -390,7 +390,7 @@ public final class MainSputnik4IME {
   private static func handleIMKConnection() -> IMKServer? {
     let kConnectionName = Bundle.main
       .infoDictionary?["InputMethodConnectionName"] as? String ??
-      "org.atelierInmu.inputmethod.vChewing_Connection"
+      "tw.zyx.inputmethod.vChewing_Connection"
 
     guard let bundleID = Bundle.main.bundleIdentifier else { return nil }
     SessionControllerSputnik.injectPostConstructionHandler()
