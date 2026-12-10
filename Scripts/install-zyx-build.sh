@@ -54,5 +54,8 @@ pkill -f "${DEST_APP}/Contents/MacOS/" 2>/dev/null || true
 mkdir -p "${DEST_DIR}"
 rm -rf "${DEST_APP}"
 ditto "${APP}" "${DEST_APP}"
+# The input menu caches names and icons; restart it so they refresh.
+killall TextInputMenuAgent 2>/dev/null || true
+sleep 1
 "${DEST_APP}/Contents/MacOS/vChewing" install || true
 echo "Installed ${DEST_APP} (team ${TEAM_ID})."
