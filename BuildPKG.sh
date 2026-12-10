@@ -193,7 +193,7 @@ if [ "${SIGN_PRODUCT}" -eq 1 ]; then
         # set of entitlements strips the app sandbox and breaks runtime behaviour.
         ENTITLEMENTS_STAGING="${SCRIPT_DIR}/.build/pkg-staging/vChewing.entitlements"
         if [ -f "${ENTITLEMENTS_SRC}" ]; then
-            sed -e 's/\$(PRODUCT_BUNDLE_IDENTIFIER)/org.atelierInmu.inputmethod.vChewing/g' \
+            sed -e 's/\$(PRODUCT_BUNDLE_IDENTIFIER)/tw.zyx.inputmethod.vChewing/g' \
                 "${ENTITLEMENTS_SRC}" > "${ENTITLEMENTS_STAGING}"
             /usr/libexec/PlistBuddy -c 'Add :com.apple.security.app-sandbox bool true' \
                 "${ENTITLEMENTS_STAGING}" 2>/dev/null || true
