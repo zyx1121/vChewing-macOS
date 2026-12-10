@@ -295,6 +295,7 @@ extension SessionProtocol {
   public func candidatePairSelectionConfirmed(at index: Int) {
     guard let inputHandler = inputHandler else { return }
     guard state.isCandidateContainer else { return }
+    logCandidateSelectionIfEnabled(at: index)
     switch state.type {
     case .ofSymbolTable where (0 ..< state.node.members.count).contains(index):
       let node = state.node.members[index]

@@ -536,6 +536,8 @@
 "i18n:UserDef.kKeyboardParser4Pinyin.shortTitle" = "拼音输入种类:";
 "i18n:UserDef.kKeyboardParser4Zhuyin.description" = "指定注音模式下的注音排列。";
 "i18n:UserDef.kKeyboardParser4Zhuyin.shortTitle" = "注音排列:";
+"i18n:UserDef.kLogCandidateSelectionsLocally.description" = "启用后，每次从选字窗选字（读音、所选候选字、其排序、时间）都会追加写入预设使用者资料目录内的记录档。安全输入栏位（如密码栏）一律不记录，资料亦不会离开这台 Mac。";
+"i18n:UserDef.kLogCandidateSelectionsLocally.shortTitle" = "在本机记录选字";
 "i18n:UserDef.kMinCellWidthForHorizontalMatrix.option.0" = "两个汉字";
 "i18n:UserDef.kMinCellWidthForHorizontalMatrix.option.1" = "两个绘文字（更宽）";
 "i18n:UserDef.kMinCellWidthForHorizontalMatrix.shortTitle" = "横向多列选字窗最低单元宽度:";

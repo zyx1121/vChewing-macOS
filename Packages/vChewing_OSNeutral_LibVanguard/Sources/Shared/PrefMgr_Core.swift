@@ -78,6 +78,7 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
     _spaceKeyBehaviorAgainstICB.store = store
     _allowRescoringSingleKanjiCandidates.store = store
     _fetchSuggestionsFromPerceptionOverrideModel.store = store
+    _logCandidateSelectionsLocally.store = store
     _reducePOMLifetimeToNoMoreThan12Hours.store = store
     _useFixedCandidateOrderOnSelection.store = store
     _enforceETenDOSCandidateSequence.store = store
@@ -339,6 +340,9 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
 
   @AppProperty(userDef: .kFetchSuggestionsFromPerceptionOverrideModel)
   public var fetchSuggestionsFromPerceptionOverrideModel: Bool
+
+  @AppProperty(userDef: .kLogCandidateSelectionsLocally)
+  public var logCandidateSelectionsLocally: Bool
 
   @AppProperty(userDef: .kReducePOMLifetimeToNoMoreThan12Hours)
   public var reducePOMLifetimeToNoMoreThan12Hours: Bool

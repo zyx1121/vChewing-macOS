@@ -105,6 +105,7 @@ public enum UserDef: String, CaseIterable, Identifiable, Sendable {
   case kShowHanyuPinyinInCompositionBuffer = "ShowHanyuPinyinInCompositionBuffer"
   case kInlineDumpPinyinInLieuOfZhuyin = "InlineDumpPinyinInLieuOfZhuyin"
   case kFetchSuggestionsFromPerceptionOverrideModel = "FetchSuggestionsFromPerceptionOverrideModel"
+  case kLogCandidateSelectionsLocally = "LogCandidateSelectionsLocally"
   case kUseFixedCandidateOrderOnSelection = "UseFixedCandidateOrderOnSelection"
   case kAutoCorrectReadingCombination = "AutoCorrectReadingCombination"
   case kReadingNarrationCoverage = "ReadingNarrationCoverage"
@@ -780,6 +781,7 @@ extension UserDef {
     case .kShowHanyuPinyinInCompositionBuffer: return .bool(false)
     case .kInlineDumpPinyinInLieuOfZhuyin: return .bool(false)
     case .kFetchSuggestionsFromPerceptionOverrideModel: return .bool(true)
+    case .kLogCandidateSelectionsLocally: return .bool(true)
     case .kUseFixedCandidateOrderOnSelection: return .bool(false)
     case .kAutoCorrectReadingCombination: return .bool(true)
     case .kReadingNarrationCoverage: return .integer(0)
@@ -1240,6 +1242,10 @@ extension UserDef {
     case .kFetchSuggestionsFromPerceptionOverrideModel: return .init(
         userDef: self, shortTitle: "i18n:UserDef.kFetchSuggestionsFromPerceptionOverrideModel.shortTitle",
         description: "i18n:UserDef.kFetchSuggestionsFromPerceptionOverrideModel.description"
+      )
+    case .kLogCandidateSelectionsLocally: return .init(
+        userDef: self, shortTitle: "i18n:UserDef.kLogCandidateSelectionsLocally.shortTitle",
+        description: "i18n:UserDef.kLogCandidateSelectionsLocally.description"
       )
     case .kReducePOMLifetimeToNoMoreThan12Hours: return .init(
         userDef: self, shortTitle: "i18n:UserDef.kReducePOMLifetimeToNoMoreThan12Hours.shortTitle",
