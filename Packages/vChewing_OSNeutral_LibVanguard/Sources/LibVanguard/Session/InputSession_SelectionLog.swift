@@ -55,9 +55,9 @@ public enum SelectionLog {
   }()
 }
 
-// MARK: - InputSession + SelectionLog
+// MARK: - SessionProtocol + SelectionLog
 
-extension InputSession {
+extension SessionProtocol {
   /// 於選字確認時呼叫：若符合條件，則將該次選字寫入本機選字記錄。
   func logCandidateSelectionIfEnabled(at index: Int) {
     guard prefs.logCandidateSelectionsLocally else { return }
