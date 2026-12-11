@@ -93,11 +93,12 @@ class Store:
   def _path(self, name: str) -> str:
     if self.root is not None:
       return str(self.root / name)
-    return f"$HOME/{shlex.quote(CONTAINER)}/{shlex.quote(name)}"
+    # Used inside double quotes in a bash script; CONTAINER and the names hold no quote or $.
+    return f"$HOME/{CONTAINER}/{name}"
 
   def _ssh(self, script: str, stdin: str | None = None) -> str:
     out = subprocess.run(
-      ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", self.host, script],
+      ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", self.host, "bash -c " + shlex.quote(script)],
       input=stdin, capture_output=True, text=True, timeout=120,
     )
     if out.returncode != 0:
@@ -108,7 +109,7 @@ class Store:
     if self.root is not None:
       p = self.root / name
       return p.read_text(encoding="utf-8") if p.exists() else ""
-    return self._ssh(f'f="{self._path(name)}"; [ -f "$f" ] && cat "$f" || true')
+    return self._ssh(f'd="$HOME/{CONTAINER}"; [ -d "$d" ] || {{ echo "no container: $d" >&2; exit 3; }}; f="{self._path(name)}"; [ -f "$f" ] && cat "$f" || true')
 
   def write(self, name: str, text: str) -> None:
     """Back up the old file, then replace it in one rename so vChewing never reads half a file."""
@@ -125,7 +126,7 @@ class Store:
       tmp.write_text(text, encoding="utf-8")
       tmp.replace(target)
       return
-    root = f"$HOME/{shlex.quote(CONTAINER)}"
+    root = f"$HOME/{CONTAINER}"
     script = f"""set -e
 f="{self._path(name)}"; b="{root}/{BACKUP_DIR}"; mkdir -p "$b"
 [ -f "$f" ] && cp -p "$f" "$b/{base}.{stamp}"
@@ -336,6 +337,9 @@ def merge_sequence(old_body: list[str], picks: list[tuple[str, str]]) -> list[st
 def sync(store: Store, token: str | None, dry_run: bool, now: float, lexicon_path: Path | None = None) -> list[str]:
   report: list[str] = []
   userdata = store.read(USERDATA)
+  if not userdata.strip():
+    # vChewing always writes a header, so an empty read means the read went wrong. Never write over it.
+    raise RuntimeError(f"{USERDATA} read as empty; nothing written")
   sequence = store.read(SEQUENCE)
   log_text = store.read(SELECTION_LOG)
   new_userdata = userdata

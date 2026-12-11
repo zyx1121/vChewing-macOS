@@ -68,6 +68,13 @@ class SyncTests(unittest.TestCase):
     self.assertEqual((self.root / sync.SEQUENCE).read_text(encoding="utf-8"), first)
     self.assertIn(f"{sync.SEQUENCE}: unchanged", report)
 
+  def test_empty_userdata_is_never_overwritten(self):
+    (self.root / sync.USERDATA).write_text("", encoding="utf-8")
+    self.write_log([pick("ㄑㄩㄢˊ-ㄒㄧㄢˋ", "權限", 1), pick("ㄑㄩㄢˊ-ㄒㄧㄢˋ", "權限", 1)])
+    with self.assertRaises(RuntimeError):
+      self.run_sync()
+    self.assertEqual((self.root / sync.USERDATA).read_text(encoding="utf-8"), "")
+
   def test_newer_pick_moves_to_front(self):
     self.assertEqual(sync.merge_sequence(["ㄐㄧㄝˊ 捷"], [("ㄐㄧㄝˊ", "節")]), ["ㄐㄧㄝˊ 節 捷"])
 
