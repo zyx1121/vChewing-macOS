@@ -536,6 +536,8 @@
 "i18n:UserDef.kKeyboardParser4Pinyin.shortTitle" = "Pinyin Parser:";
 "i18n:UserDef.kKeyboardParser4Zhuyin.description" = "Specifies the bopomofo keyboard layout used while typing in zhuyin mode.";
 "i18n:UserDef.kKeyboardParser4Zhuyin.shortTitle" = "Zhuyin Keyboard Layout:";
+"i18n:UserDef.kLogCandidateSelectionsLocally.description" = "When enabled, each candidate you pick from the candidate window (reading, chosen candidate, its rank, time) is appended to a log file in the default user data folder. Nothing is recorded in secure text fields, and nothing leaves this Mac.";
+"i18n:UserDef.kLogCandidateSelectionsLocally.shortTitle" = "Keep a local log of candidate picks";
 "i18n:UserDef.kMinCellWidthForHorizontalMatrix.option.0" = "2 Kanjis";
 "i18n:UserDef.kMinCellWidthForHorizontalMatrix.option.1" = "2 Emojis (Wider)";
 "i18n:UserDef.kMinCellWidthForHorizontalMatrix.shortTitle" = "Minimum cell width for horizontal matrix:";

@@ -536,6 +536,8 @@
 "i18n:UserDef.kKeyboardParser4Pinyin.shortTitle" = "弁音入力種類:";
 "i18n:UserDef.kKeyboardParser4Zhuyin.description" = "注音モードで使用する注音配列を指定します。";
 "i18n:UserDef.kKeyboardParser4Zhuyin.shortTitle" = "注音配列:";
+"i18n:UserDef.kLogCandidateSelectionsLocally.description" = "有効にすると、候補ウィンドウで選んだ候補（読み、選んだ候補、その順位、時刻）が既定のユーザーデータフォルダ内の記録ファイルに追記されます。セキュア入力欄では一切記録せず、データはこの Mac の外に出ません。";
+"i18n:UserDef.kLogCandidateSelectionsLocally.shortTitle" = "候補選択をローカルに記録";
 "i18n:UserDef.kMinCellWidthForHorizontalMatrix.option.0" = "２つの漢字（幅の狭い）";
 "i18n:UserDef.kMinCellWidthForHorizontalMatrix.option.1" = "２つの絵文字（幅の広い）";
 "i18n:UserDef.kMinCellWidthForHorizontalMatrix.shortTitle" = "多行横型陳列ウィンドウの候補の最小幅:";

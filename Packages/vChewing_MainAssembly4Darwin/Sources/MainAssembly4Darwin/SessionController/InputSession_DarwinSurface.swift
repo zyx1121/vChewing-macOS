@@ -213,12 +213,7 @@ extension SessionProtocol {
       }
       return
     }
-    let status = "i18n:NotificationSwitch.Revolver".i18n
-    asyncOnMain(bypassAsync: OSUtils.isRunningUnitTests) {
-      SessionHost.shared.notify(
-        nowMode.reversed.localizedDescription + "\n" + status
-      )
-    }
+    // Fork (zyx): no toast when switching between the input modes.
     clientProxy?.clientSelectMode(withModeIdentifier: nowMode.reversed.rawValue)
   }
 }

@@ -121,6 +121,10 @@ public final class SessionHost {
 
   /// 取得指定模式下的感知模型（POM）資料路徑。
   public var pomDataURL: (Shared.InputMode) -> URL? = { _ in nil }
+  /// 選字記錄（local-only）之檔案路徑；未注入時不記錄。
+  public var selectionLogURL: () -> URL? = { nil }
+  /// 目前是否處於安全輸入（密碼欄）狀態。未注入時視為「是」，以免誤記。
+  public var isSecureEventInputEnabled: () -> Bool = { true }
   /// 候選字鍵驗證。
   public var validateCandidateKeys: (_ prefs: any PrefMgrProtocol, _ keys: String) -> String? =
     { _, _ in nil }

@@ -86,6 +86,8 @@ extension SessionHost {
     host.prefs = { PrefMgr.shared }
     // Lexicon 動作依賴。
     host.pomDataURL = { LXMgr.perceptionOverrideModelDataURL($0) }
+    host.selectionLogURL = { LXMgr.selectionLogURL() }
+    host.isSecureEventInputEnabled = { LXMgr.isSecureEventInputEnabled() }
     host.validateCandidateKeys = { prefs, keys in
       prefs.validate(candidateKeys: keys)
     }

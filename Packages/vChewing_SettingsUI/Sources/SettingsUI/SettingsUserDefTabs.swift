@@ -52,6 +52,7 @@ public enum SettingsUserDefTabs {
     .kEnforceSingleLineCandidateWindowLayout4SCPC: [.tabCandidates],
     .kEscToCleanInputBuffer: [.tabBehavior],
     .kFetchSuggestionsFromPerceptionOverrideModel: [.tabDictionary],
+    .kLogCandidateSelectionsLocally: [.tabDictionary],
     .kFilterFactoryKanjisOfNonCurrentInputMode: [.tabDictionary],
     .kFilterNonCNSReadingsForCHTInput: [.tabDictionary],
     .kForceCassetteChineseConversion: [.tabCassette],
